@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laser Engraver Calculator (ZAR)</title>
 <meta name="theme-color" content="#1b1a18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Laser Calc">
-<meta name="description" content="Price laser engraving and cutting jobs in Rand, with CO2 and diode power/speed settings, WhatsApp quote export, job ledger and VAT.">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231b1a18'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ff8a3d' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="description" content="Price laser engraving and cutting jobs in Rand, with power and speed settings, job ledger and VAT.">
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--bd:#e2e0da;--ac:#e8590c;--ok:#2b8a3e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -43,6 +44,7 @@ input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
 .note{font-size:.78rem;color:var(--mut);margin:6px 2px}
 .chk{flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:.9rem}
 .chk input{width:auto}
+.good{color:var(--ok);font-weight:600}
 .acct{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--ok);border-radius:14px;padding:14px;margin-bottom:12px}
 .acct small{color:var(--mut)}
 .acct .bal{font-size:1.9rem;font-weight:700;color:var(--ok);line-height:1.2}
@@ -51,7 +53,6 @@ input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
 .stats b{display:block;font-size:1rem}
 .btn{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:#fff;font-weight:600;width:100%}
 .btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd);width:auto;padding:6px 10px;font-size:.8rem;font-weight:500}
-.btn.wa{background:#128c7e;color:#fff}
 .tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .tx:last-child{border:0}
 .tx .nm{font-weight:600;font-size:.95rem}
@@ -59,6 +60,7 @@ input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
 .tx .am{text-align:right;font-weight:700;color:var(--ok)}
 .tx .am.pend{color:var(--mut)}
 .acts{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+/* laser engraved theme */
 body{background-color:#d8b88a;background-image:repeating-linear-gradient(90deg,rgba(90,50,20,.07) 0 1px,transparent 1px 6px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 3px,transparent 3px 17px),linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.08))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background-color:#241709}}
 :root[data-theme="dark"] body{background-color:#241709}
@@ -86,6 +88,15 @@ input,select{box-shadow:inset 0 2px 4px rgba(0,0,0,.22)}
 .bgart svg{width:100%;height:100%;filter:drop-shadow(0 1px 0 rgba(255,255,255,.35))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bgart{color:rgba(255,120,40,.2)}:root:not([data-theme="light"]) .bgart svg{filter:drop-shadow(0 0 3px rgba(255,100,0,.5))}}
 :root[data-theme="dark"] .bgart{color:rgba(255,120,40,.2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bgart{animation:none}}
+.sp{padding:10px 0;border-bottom:1px solid var(--bd)}
+.sp:last-of-type{border:0}
+.sp b{display:block;font-size:.98rem}
+.sp span{display:block;font-size:.82rem;color:var(--mut)}
+.sp a,.maplink{color:var(--ac);font-weight:600;text-decoration:none;font-size:.85rem}
+.maplink{display:block;margin-top:10px;padding:10px;text-align:center;border:1px dashed var(--ac);border-radius:10px}
+.tag{display:inline-block;font-size:.7rem;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:1px 8px;margin-top:4px}
 p.sub,.note{color:#2e2012;font-weight:500}
 textarea{font:inherit;font-size:.8rem;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;width:100%;min-height:70px;resize:vertical;box-shadow:inset 0 2px 4px rgba(0,0,0,.22)}
 .calm .bgart{display:none}.calm .beam b{animation:none;width:100%}.calm .big.scan::after{display:none}.calm .tx.fresh{animation:none}
@@ -123,4 +134,430 @@ main{max-width:1120px;padding:24px}
 .grid{gap:12px}
 }
 [hidden]{display:none!important}
-.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wb{padding:10px 2px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font:inherit;font-weight:700;min-height:44px}
+.wb.on{border-color:var(--ac);background:rgba(232,89,12,.14);color:var(--ac)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.res div{background:var(--bg);border-radius:10px;padding:10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+.res small{display:block;color:var(--mut);font-size:.72rem}
+.res b{display:block;font-size:1.4rem;color:var(--ac)}
+@media (max-width:380px){.wgrid{grid-template-columns:repeat(2,1fr)}}
+.card ol{margin:6px 0 10px 18px;padding:0;font-size:.9rem}
+.card details p{font-size:.88rem;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<div class="bgart" aria-hidden="true"><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs>
+<path id="pt" d="M200 200C172 155 172 95 200 38C228 95 228 155 200 200Z"/>
+<path id="ps" d="M200 200C188 175 188 150 200 122C212 150 212 175 200 200Z"/>
+<path id="lf" d="M200 36C190 24 190 12 200 4C210 12 210 24 200 36Z"/>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+<circle cx="200" cy="200" r="196"/>
+<circle cx="200" cy="200" r="190" stroke-dasharray="1 5" stroke-width="2"/>
+<circle cx="200" cy="200" r="180"/>
+<circle cx="200" cy="200" r="168" stroke-dasharray="10 4"/>
+<g id="ring"><use href="#pt"/><use href="#pt" transform="rotate(30 200 200)"/><use href="#pt" transform="rotate(60 200 200)"/><use href="#pt" transform="rotate(90 200 200)"/><use href="#pt" transform="rotate(120 200 200)"/><use href="#pt" transform="rotate(150 200 200)"/><use href="#pt" transform="rotate(180 200 200)"/><use href="#pt" transform="rotate(210 200 200)"/><use href="#pt" transform="rotate(240 200 200)"/><use href="#pt" transform="rotate(270 200 200)"/><use href="#pt" transform="rotate(300 200 200)"/><use href="#pt" transform="rotate(330 200 200)"/></g>
+<g transform="rotate(15 200 200)"><use href="#ps"/><use href="#ps" transform="rotate(30 200 200)"/><use href="#ps" transform="rotate(60 200 200)"/><use href="#ps" transform="rotate(90 200 200)"/><use href="#ps" transform="rotate(120 200 200)"/><use href="#ps" transform="rotate(150 200 200)"/><use href="#ps" transform="rotate(180 200 200)"/><use href="#ps" transform="rotate(210 200 200)"/><use href="#ps" transform="rotate(240 200 200)"/><use href="#ps" transform="rotate(270 200 200)"/><use href="#ps" transform="rotate(300 200 200)"/><use href="#ps" transform="rotate(330 200 200)"/></g>
+<g transform="rotate(15 200 200)"><use href="#lf"/><use href="#lf" transform="rotate(30 200 200)"/><use href="#lf" transform="rotate(60 200 200)"/><use href="#lf" transform="rotate(90 200 200)"/><use href="#lf" transform="rotate(120 200 200)"/><use href="#lf" transform="rotate(150 200 200)"/><use href="#lf" transform="rotate(180 200 200)"/><use href="#lf" transform="rotate(210 200 200)"/><use href="#lf" transform="rotate(240 200 200)"/><use href="#lf" transform="rotate(270 200 200)"/><use href="#lf" transform="rotate(300 200 200)"/><use href="#lf" transform="rotate(330 200 200)"/></g>
+<circle cx="200" cy="200" r="84"/>
+<circle cx="200" cy="200" r="70" stroke-dasharray="3 4"/>
+<circle cx="200" cy="200" r="46"/>
+<circle cx="200" cy="200" r="22"/>
+<circle cx="200" cy="200" r="8"/>
+</g></svg></div>
+<main>
+<div class="brand"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laser engraver logo"><rect width="64" height="64" rx="15" fill="#1b1a18"/><circle cx="32" cy="32" r="12" fill="#ff6a00" opacity=".3"/><g fill="none" stroke="#ff8a3d" stroke-linecap="round"><circle cx="32" cy="32" r="23" stroke-width="2"/><circle cx="32" cy="32" r="17" stroke-width="1.5" stroke-dasharray="1.5 3"/><path id="lgp" d="M32 32C27 26 27 18 32 11C37 18 37 26 32 32Z" stroke-width="1.5"/><use href="#lgp" transform="rotate(60 32 32)"/><use href="#lgp" transform="rotate(120 32 32)"/><use href="#lgp" transform="rotate(180 32 32)"/><use href="#lgp" transform="rotate(240 32 32)"/><use href="#lgp" transform="rotate(300 32 32)"/></g><path d="M7 7L27 27" stroke="#ff6a00" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M7 7L27 27" stroke="#ffd8b0" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#fff"/></svg><h1>Laser Engraver Calculator</h1></div>
+<div class="beam"><b></b></div>
+<div class="row2" style="margin-bottom:10px;max-width:440px"><button class="btn sec" id="calm" type="button">Calm mode: off</button><button class="btn sec" id="reset" type="button">Reset all numbers</button></div>
+<p class="sub">Price your engraving jobs in Rand. All fields are editable. Defaults are examples, so replace them with your own costs.</p>
+
+<div class="layout">
+<div class="col-in">
+
+<div class="card">
+<h2>Presets</h2>
+<div class="grid">
+<label>Saved presets<select id="plist"></select></label>
+<label>Name for new preset<input id="pname" type="text" placeholder="e.g. 3mm MDF coasters" maxlength="40"></label>
+</div>
+<div class="row2"><button class="btn sec" id="pload" type="button">Load</button><button class="btn sec" id="psave" type="button">Save current</button><button class="btn sec" id="pdel" type="button">Delete</button></div>
+<p class="note" id="pmsg">A preset stores every number on this page: material, machine, overheads and pricing.</p>
+</div>
+
+<div class="card">
+<h2>Job</h2>
+<div class="grid">
+<label>Quantity<input id="qty" type="number" inputmode="decimal" value="10" min="1"></label>
+<label>Material cost per item (R)<input id="mat" type="number" inputmode="decimal" value="15"></label>
+<label>Sheet price (R), optional<input id="spr" type="number" inputmode="decimal" value="0"></label>
+<label>Items per sheet<input id="sipp" type="number" inputmode="decimal" value="0"></label>
+<label>Waste / scrap (%)<input id="swaste" type="number" inputmode="decimal" value="10"></label>
+<label>Delivery + packaging per job (R)<input id="extra" type="number" inputmode="decimal" value="0"></label>
+<p class="note full">If sheet price and items per sheet are filled in, they replace the flat material cost.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Engraving time</h2>
+<div class="tabs"><button id="tm" class="on" type="button">Enter time</button><button id="te" type="button">Raster fill</button><button id="tc" type="button">Cutting</button></div>
+<div class="grid" id="manual">
+<label class="full">Engrave time per item (minutes)<input id="mins" type="number" inputmode="decimal" value="8"></label>
+</div>
+<div class="grid" id="est" hidden>
+<label>Width (mm)<input id="w" type="number" inputmode="decimal" value="100"></label>
+<label>Height (mm)<input id="h" type="number" inputmode="decimal" value="60"></label>
+<label>Speed (mm/s)<input id="spd" type="number" inputmode="decimal" value="150"></label>
+<label>Line interval (mm)<input id="lint" type="number" inputmode="decimal" value="0.1" step="0.01"></label>
+<label>Fill coverage (%)<input id="cov" type="number" inputmode="decimal" value="100"></label>
+<label>Passes<input id="pass" type="number" inputmode="decimal" value="1"></label>
+</div>
+<div class="grid" id="cut" hidden>
+<label>Cut length per item (mm)<input id="clen" type="number" inputmode="decimal" value="400"></label>
+<label>Cut speed (mm/s)<input id="cspd" type="number" inputmode="decimal" value="10"></label>
+<label>Passes<input id="cpass" type="number" inputmode="decimal" value="2"></label>
+</div>
+<p class="note" id="timenote"></p>
+<div class="grid">
+<label>Handling per item (min)<input id="hand" type="number" inputmode="decimal" value="2"></label>
+<label>Design/setup fee per job (R)<input id="setup" type="number" inputmode="decimal" value="50"></label>
+</div>
+</div>
+
+<div class="card" id="pcalc">
+<h2>Laser power and speed settings</h2>
+<div class="wgrid" id="wgrid"></div>
+<div class="tabs" style="margin-top:12px"><button id="opc" class="on" type="button">Cut</button><button id="ope" type="button">Engrave</button></div>
+<div class="grid">
+<label>Material<select id="pmat"></select></label>
+<label id="thl">Thickness (mm)<input class="sin" id="pth" type="number" inputmode="decimal" value="3" step="0.5"></label>
+</div>
+<div class="res" id="sres"></div>
+<p class="note" id="snote"></p>
+<div class="row2"><button class="btn sec" id="ssend" type="button">Use speed in time estimate</button></div>
+</div>
+
+<div class="card">
+<h2>Running costs</h2>
+<div class="grid">
+<label>Power draw, whole setup (W)<input id="watt" type="number" inputmode="decimal" value="300"></label>
+<label>Electricity (R/kWh)<input id="tar" type="number" inputmode="decimal" value="3.2" step="0.1"></label>
+<label>Machine price (R)<input id="mp" type="number" inputmode="decimal" value="15000"></label>
+<label>Expected lifetime (hours)<input id="life" type="number" inputmode="decimal" value="3000"></label>
+<label>Consumables per hour (R)<input id="cons" type="number" inputmode="decimal" value="5"></label>
+<label>Your labour rate (R/hour)<input id="lab" type="number" inputmode="decimal" value="120"></label>
+<label>Overhead (R per machine hour)<input id="ovh" type="number" inputmode="decimal" value="20"></label>
+<label>Time lost to power cuts (%)<input id="pcut" type="number" inputmode="decimal" value="10"></label>
+<p class="note full">Overhead covers rent, software, insurance, data and backup power. Power cuts add idle time to it.</p>
+</div>
+<p class="note">Power draw should include the laser, air assist and extraction fan. Consumables cover lens, mirrors, tube or diode wear and masking tape.</p>
+</div>
+
+<div class="card">
+<h2>Pricing</h2>
+<div class="grid">
+<label>Price by<select id="pmode"><option value="k">Markup on cost</option><option value="m">Target margin</option></select></label>
+<label>Markup / margin (%)<input id="mk" type="number" inputmode="decimal" value="50"></label>
+<label>Rush fee (%)<input id="rush" type="number" inputmode="decimal" value="0"></label>
+<label>Card / payment fee (%)<input id="pfee" type="number" inputmode="decimal" value="0" step="0.1"></label>
+<label class="full">Target profit per machine hour (R)<input id="trate" type="number" inputmode="decimal" value="250"></label>
+<label>Minimum charge per job (R)<input id="minc" type="number" inputmode="decimal" value="150"></label>
+<label class="chk full"><input id="vat" type="checkbox"> I charge VAT (15%) on top of my price</label>
+</div>
+</div>
+
+</div>
+<div class="col-out">
+<div class="big" aria-live="polite">
+  <small>Price per item <span id="vatlbl"></span></small>
+  <b id="unit">R 0,00</b>
+  <div class="two"><div><small>Job total</small><b id="total">R 0,00</b></div><div><small>Profit</small><b id="profit">R 0,00</b></div></div>
+</div>
+<div class="card">
+<h2>Cost breakdown (per job)</h2>
+<div id="rows"></div>
+<p class="warn" id="warn" hidden></p>
+</div>
+<div class="card">
+<h2>Save this job</h2>
+<div class="grid">
+<label class="full">Customer or job name<input id="jname" type="text" placeholder="e.g. Thandi wedding gifts" maxlength="60"></label>
+<label class="full">Deposit received now (R), optional<input id="jdep" type="number" inputmode="decimal" value="0"></label>
+<div class="full"><button class="btn" id="save" type="button">Save job to account</button></div>
+</div>
+<p class="note" id="savemsg"></p>
+</div>
+
+<div class="acct">
+<small>Profit account balance (money received, after expenses)</small>
+<div class="bal" id="bal">R 0,00</div>
+<div class="stats">
+<div>Pending profit<b id="pend">R 0,00</b></div>
+<div>Paid revenue<b id="rev">R 0,00</b></div>
+<div>Jobs<b id="cnt">0</b></div>
+</div>
+<div class="stats"><div>VAT collected<b id="vatc">R 0,00</b></div><div>Expenses<b id="expt">R 0,00</b></div></div>
+</div>
+
+<div class="card">
+<h2>Monthly profit (after expenses)</h2>
+<div id="months"></div>
+<h2 style="margin-top:16px">Add an expense</h2>
+<div class="grid"><label>What for<input id="ename" type="text" placeholder="e.g. Lens, MDF sheets" maxlength="60"></label><label>Amount (R)<input id="eamt" type="number" inputmode="decimal"></label></div>
+<div class="row2"><button class="btn sec" id="eadd" type="button">Record expense</button></div>
+<p class="note" id="emsg"></p>
+<h2 style="margin-top:16px">Job history</h2>
+<div id="ledger"></div>
+<div class="acts"><button class="btn sec" id="clear" type="button">Clear all</button></div>
+<h2 style="margin-top:16px">Backup and export</h2>
+<textarea id="bk" placeholder="Backup or spreadsheet text appears here. To restore, paste a backup here."></textarea>
+<div class="row2"><button class="btn sec" id="bcopy" type="button">Copy backup</button><button class="btn sec" id="bcsv" type="button">Copy as CSV</button><button class="btn sec" id="brest" type="button">Restore</button></div>
+<p class="note" id="bkmsg">Data is stored in this browser only. Copy a backup now and then. Restore replaces what is currently saved.</p>
+</div>
+
+</div>
+</div>
+<p class="note">Estimates only. Check your electricity tariff on your municipal bill and confirm VAT rules with SARS or your accountant (registration is required above R1 million turnover in 12 months). Time estimates for raster fills are approximate and ignore acceleration and overscan.</p>
+<div class="card">
+<details><summary>Help</summary>
+<ol><li>Pick your laser wattage, cut or engrave, and the material to get starting power and speed.</li><li>Choose how to get the time: type it in, estimate a raster fill, or estimate a cut.</li><li>Fill in your costs and pricing. Save presets for jobs you repeat.</li><li>Save the job. Enter what the customer pays in the Received box and the profit moves into your balance.</li><li>Copy a backup now and then, because data stays in this browser only.</li></ol>
+</details>
+<details><summary>Install on phone or computer</summary>
+<p>Android (Chrome): open the menu, then Install app or Add to Home screen. iPhone (Safari): tap Share, then Add to Home Screen. Computer (Chrome or Edge): click the install icon in the address bar. The offline app package works fully without internet once installed.</p>
+<button class="btn sec" id="inst" type="button" hidden>Install app on this device</button>
+</details>
+<details><summary>About</summary>
+<p>Laser Engraver Calculator, version 3.0 (2026). Prices are in Rand with 15% VAT. Power and speed values are rough starting points for CO2 lasers and vary by machine, lens and material. Always test on scrap, use extraction and eye protection, never leave a running laser unattended, and never cut PVC or vinyl.</p>
+</details>
+</div>
+</main>
+<div class="pricebar" aria-live="polite"><div><small>Price per item</small><b id="pbu">R 0,00</b></div><div><small>Job total</small><b id="pbt">R 0,00</b></div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var mode='m';
+var fmt=new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'});
+var R=function(n){return fmt.format(isFinite(n)?n:0)};
+var N=function(i){var v=parseFloat($(i).value);return isFinite(v)&&v>=0?v:0};
+
+function setMode(m){
+  mode=m;
+  $('tm').classList.toggle('on',m==='m');$('te').classList.toggle('on',m==='e');
+  $('manual').hidden=m!=='m';$('est').hidden=m!=='e';$('tc').classList.toggle('on',m==='c');$('cut').hidden=m!=='c';
+  calc();
+}
+$('tm').onclick=function(){setMode('m')};
+$('te').onclick=function(){setMode('e')};
+$('tc').onclick=function(){setMode('c')};
+$('pmode').addEventListener('change',calc);
+
+function calc(){
+  var qty=Math.max(1,N('qty'));
+  var mins=N('mins');
+  if(mode==='e'){
+    var lines=N('h')/Math.max(N('lint'),0.001);
+    var sec=lines*((N('w')+4)/Math.max(N('spd'),1))*(N('cov')/100)*Math.max(N('pass'),1);
+    mins=sec/60;
+    $('timenote').textContent='Estimated engrave time: '+mins.toFixed(1)+' min per item.';
+  } else if(mode==='c'){
+    mins=N('clen')/Math.max(N('cspd'),0.1)*Math.max(N('cpass'),1)/60;
+    $('timenote').textContent='Estimated cutting time: '+mins.toFixed(1)+' min per item.';
+  } else {
+    $('timenote').textContent='';
+  }
+  var hrs=mins/60*qty;
+  var elec=N('watt')/1000*hrs*N('tar');
+  var mach=(N('life')>0?N('mp')/N('life'):0)*hrs;
+  var cons=N('cons')*hrs;
+  var ppi=(N('spr')>0&&N('sipp')>0)?N('spr')/N('sipp')*(1+N('swaste')/100):N('mat');
+  var material=ppi*qty;
+  var labour=N('lab')*(N('hand')*qty/60);
+  var setup=N('setup');
+  var overhead=N('ovh')*hrs*(1+N('pcut')/100),extra=N('extra');
+  var cost=elec+mach+cons+material+labour+setup+overhead+extra;
+  var price=$('pmode').value==='m'?cost/(1-Math.min(N('mk'),95)/100):cost*(1+N('mk')/100);
+  price=price*(1+N('rush')/100)/(1-Math.min(N('pfee'),50)/100);
+  var minApplied=price<N('minc');
+  if(minApplied)price=N('minc');
+  var vat=$('vat').checked?price*0.15:0;
+  var incl=price+vat;
+  var feeAmt=incl*N('pfee')/100;
+  var profit=price-cost-feeAmt;
+  cur={qty:qty,total:incl,profit:profit,vat:vat};
+
+  var sc=document.querySelector('.big');if(sc){sc.classList.remove('scan');void sc.offsetWidth;sc.classList.add('scan')}
+  $('unit').textContent=R((incl)/qty);$('pbu').textContent=R(incl/qty);$('pbt').textContent=R(incl);
+  $('vatlbl').textContent=$('vat').checked?'(incl. VAT)':'(no VAT)';
+  $('total').textContent=R(incl);
+  $('profit').textContent=R(profit);
+
+  var rows=[
+    ['Machine time',(hrs).toFixed(2)+' h'],
+    ['Electricity',R(elec)],
+    ['Machine wear',R(mach)],
+    ['Consumables',R(cons)],
+    ['Materials',R(material)],
+    ['Labour (handling)',R(labour)],
+    ['Setup/design',R(setup)],
+    ['Overhead',R(overhead)],
+    ['Delivery/packaging',R(extra)],
+    ['Total cost',R(cost)],
+    ['Price ex VAT'+(minApplied?' (minimum charge)':''),R(price)],
+    ['VAT 15%',R(vat)],
+    ['Price incl. VAT',R(incl)],
+    ['Card/payment fee',R(feeAmt)],
+    ['Net profit',R(profit)],
+    ['Margin on price',(price>0?(profit/price*100).toFixed(0):0)+'%'],
+    ['Markup on cost',(cost>0?(profit/cost*100).toFixed(0):0)+'%'],
+    ['Profit per machine hour',hrs>0?R(profit/hrs):'n/a']
+  ];
+  var warn=hrs>0&&profit/hrs<N('trate');
+  $('warn').hidden=!warn;
+  if(warn)$('warn').textContent='You would earn '+R(profit/hrs)+' per machine hour, below your target of '+R(N('trate'))+'. Consider a higher price.';
+  $('rows').innerHTML=rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('');
+}
+var els=document.querySelectorAll('input:not(.sin)');
+for(var i=0;i<els.length;i++){els[i].addEventListener('input',calc);els[i].addEventListener('change',calc)}
+
+var cur=null,jobs=[],KEY='laserJobs_v1',armed=false;
+function load(){try{jobs=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){jobs=[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){$('savemsg').textContent='Could not save to this browser. Storage may be blocked.'}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function render(){
+  var bal=0,pend=0,rev=0;
+  jobs.forEach(function(j){if(j.paid){bal+=j.profit;rev+=j.total}else{pend+=j.profit}});
+  $('bal').textContent=R(bal);$('pend').textContent=R(pend);$('rev').textContent=R(rev);$('cnt').textContent=jobs.length;
+  if(!jobs.length){$('ledger').innerHTML='<p class="note">No jobs saved yet.</p>';return}
+  $('ledger').innerHTML=jobs.slice().reverse().map(function(j){
+    return '<div class="tx"><div><div class="nm">'+esc(j.name)+'</div><div class="dt">'+esc(j.date)+' · '+j.qty+' item'+(j.qty==1?'':'s')+' · '+R(j.total)+'</div></div>'+
+    '<div><div class="am'+(j.paid?'':' pend')+'">+'+R(j.profit)+'</div><div class="acts">'+
+    '<button class="btn sec" data-id="'+j.id+'" data-act="paid" type="button">'+(j.paid?'Paid ✓':'Mark paid')+'</button>'+
+    '<button class="btn sec" data-id="'+j.id+'" data-act="del" type="button">Delete</button></div></div></div>';
+  }).join('');
+}
+$('save').onclick=function(){
+  if(!cur)return;
+  var nm=$('jname').value.trim()||'Untitled job';
+  jobs.push({id:Date.now(),name:nm,date:new Date().toLocaleDateString('en-ZA'),qty:cur.qty,total:cur.total,profit:cur.profit,paid:false});
+  persist();render();$('jname').value='';var fr=document.querySelector('#ledger .tx');if(fr){fr.classList.add('fresh')}
+  $('savemsg').textContent='Saved. Mark it as paid when the customer pays to add the profit to your balance.';
+};
+$('ledger').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var id=+b.getAttribute('data-id'),act=b.getAttribute('data-act');
+  if(act==='del'){jobs=jobs.filter(function(j){return j.id!==id})}
+  else{jobs.forEach(function(j){if(j.id===id)j.paid=!j.paid})}
+  persist();render();
+};
+$('clear').onclick=function(){
+  if(!armed){armed=true;$('clear').textContent='Tap again to delete all';setTimeout(function(){armed=false;$('clear').textContent='Clear all'},3000);return}
+  jobs=[];persist();render();armed=false;$('clear').textContent='Clear all';
+};
+var exps=[],pres={},mine=[];
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){$('savemsg').textContent='Could not save to this browser. Storage may be blocked.'}}
+function load(){jobs=lsGet(KEY,[]);exps=lsGet('laserExp_v1',[]);pres=lsGet('laserPre_v1',{});mine=lsGet('laserSup_v1',[]);if(!Array.isArray(jobs))jobs=[];if(!Array.isArray(exps))exps=[];if(!Array.isArray(mine))mine=[];if(!pres||typeof pres!=='object')pres={}}
+function persist(){lsSet(KEY,jobs);lsSet('laserExp_v1',exps)}
+function recv(j){return j.rec!==undefined?j.rec:(j.paid?j.total:0)}
+function ratio(j){return j.total>0?Math.min(1,recv(j)/j.total):0}
+function render(){
+  var bal=0,pend=0,rev=0,vatc=0,ex=0,mo={};
+  jobs.forEach(function(j){var r=ratio(j),k=(j.iso||'').slice(0,7)||'Earlier';bal+=j.profit*r;pend+=j.profit*(1-r);rev+=recv(j);vatc+=(j.vat||0)*r;mo[k]=(mo[k]||0)+j.profit*r});
+  exps.forEach(function(e){var k=(e.iso||'').slice(0,7)||'Earlier';ex+=e.amt;mo[k]=(mo[k]||0)-e.amt});
+  bal-=ex;
+  $('bal').textContent=R(bal);$('pend').textContent=R(pend);$('rev').textContent=R(rev);$('cnt').textContent=jobs.length;$('vatc').textContent=R(vatc);$('expt').textContent=R(ex);
+  var ks=Object.keys(mo).sort().reverse();
+  $('months').innerHTML=ks.length?ks.map(function(k){return '<div class="row"><span>'+k+'</span><span>'+R(mo[k])+'</span></div>'}).join(''):'<p class="note">No activity yet.</p>';
+  var items=jobs.map(function(o){return {t:'j',o:o}}).concat(exps.map(function(o){return {t:'e',o:o}})).sort(function(a,b){return b.o.id-a.o.id});
+  if(!items.length){$('ledger').innerHTML='<p class="note">No entries yet.</p>';return}
+  $('ledger').innerHTML=items.map(function(x){var o=x.o;
+    if(x.t==='e')return '<div class="tx"><div><input class="nmi" data-id="'+o.id+'" value="'+esc(o.name)+'"><div class="dt">'+esc(o.date)+' - expense</div></div><div><div class="am neg">-'+R(o.amt)+'</div><div class="acts"><button class="btn sec" data-id="'+o.id+'" data-act="dele" type="button">Delete</button></div></div></div>';
+    var due=Math.max(0,o.total-recv(o));
+    return '<div class="tx"><div><input class="nmi" data-id="'+o.id+'" value="'+esc(o.name)+'"><div class="dt">'+esc(o.date)+' - '+o.qty+' item'+(o.qty==1?'':'s')+' - '+R(o.total)+(due>0.005?' - balance due '+R(due):' - paid in full')+'</div></div><div><div class="am'+(ratio(o)>=1?'':' pend')+'">+'+R(o.profit)+'</div><div class="acts"><input class="rec" type="number" inputmode="decimal" data-id="'+o.id+'" value="'+recv(o).toFixed(2)+'" aria-label="Received"><button class="btn sec" data-id="'+o.id+'" data-act="paid" type="button">Paid</button><button class="btn sec" data-id="'+o.id+'" data-act="del" type="button">Delete</button></div></div></div>';
+  }).join('');
+}
+$('save').onclick=function(){
+  if(!cur)return;
+  var d=new Date();
+  jobs.push({id:Date.now(),name:$('jname').value.trim()||'Untitled job',date:d.toLocaleDateString('en-ZA'),iso:d.toISOString(),qty:cur.qty,total:cur.total,profit:cur.profit,vat:cur.vat||0,rec:N('jdep')});
+  persist();render();$('jname').value='';$('jdep').value='0';
+  var fr=document.querySelector('#ledger .tx');if(fr)fr.classList.add('fresh');
+  $('savemsg').textContent='Saved. Enter what the customer has paid in the Received box to move profit into your balance.';
+};
+$('ledger').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=+b.getAttribute('data-id'),a=b.getAttribute('data-act');
+  if(a==='del')jobs=jobs.filter(function(j){return j.id!==id});
+  else if(a==='dele')exps=exps.filter(function(x){return x.id!==id});
+  else if(a==='paid')jobs.forEach(function(j){if(j.id===id)j.rec=j.total});
+  persist();render()};
+$('ledger').onchange=function(e){var t=e.target,id=+t.getAttribute('data-id');
+  if(t.classList.contains('rec'))jobs.forEach(function(j){if(j.id===id)j.rec=Math.max(0,parseFloat(t.value)||0)});
+  else if(t.classList.contains('nmi')){jobs.forEach(function(j){if(j.id===id)j.name=t.value});exps.forEach(function(x){if(x.id===id)x.name=t.value})}
+  persist();render()};
+$('clear').onclick=function(){
+  if(!armed){armed=true;$('clear').textContent='Tap again to delete all';setTimeout(function(){armed=false;$('clear').textContent='Clear all'},3000);return}
+  jobs=[];exps=[];persist();render();armed=false;$('clear').textContent='Clear all';
+};
+$('eadd').onclick=function(){var n=$('ename').value.trim(),a=parseFloat($('eamt').value),d=new Date();
+  if(!n||!(a>0)){$('emsg').textContent='Enter what it was for and an amount.';return}
+  exps.push({id:Date.now(),name:n,amt:a,date:d.toLocaleDateString('en-ZA'),iso:d.toISOString()});persist();render();$('ename').value='';$('eamt').value='';$('emsg').textContent='Expense recorded.'};
+function copyText(t,el,ok){var fb=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(a);el.textContent=r?ok:'Could not copy automatically. Select the text in the box above and copy it.'};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){el.textContent=ok},fb)}else fb()}catch(e){fb()}}
+$('bcopy').onclick=function(){var t=JSON.stringify({v:1,jobs:jobs,exps:exps,pres:pres,mine:mine});$('bk').value=t;copyText(t,$('bkmsg'),'Backup copied. Keep it somewhere safe, such as a WhatsApp chat with yourself.')};
+$('bcsv').onclick=function(){var L=['Date,Name,Qty,Total,Profit,Received'];jobs.forEach(function(j){L.push([j.date,'"'+String(j.name).replace(/"/g,'""')+'"',j.qty,j.total.toFixed(2),j.profit.toFixed(2),recv(j).toFixed(2)].join(','))});var t=L.join('\n');$('bk').value=t;copyText(t,$('bkmsg'),'Copied. Paste it into Excel or Google Sheets.')};
+$('brest').onclick=function(){try{var o=JSON.parse($('bk').value);if(!o||!Array.isArray(o.jobs))throw 0;jobs=o.jobs;exps=Array.isArray(o.exps)?o.exps:[];pres=o.pres||{};mine=Array.isArray(o.mine)?o.mine:[];persist();lsSet('laserPre_v1',pres);lsSet('laserSup_v1',mine);render();renderPre();$('bkmsg').textContent='Backup restored.'}catch(e){$('bkmsg').textContent='That is not a valid backup. Paste the full backup text into the box first.'}};
+var PID=['qty','mat','spr','sipp','swaste','extra','mins','hand','setup','w','h','spd','lint','cov','pass','clen','cspd','cpass','watt','tar','mp','life','cons','lab','ovh','pcut','mk','rush','pfee','trate','minc'];
+function renderPre(){var ks=Object.keys(pres).sort();$('plist').innerHTML=ks.length?ks.map(function(k){return '<option>'+esc(k)+'</option>'}).join(''):'<option value="">No presets yet</option>'}
+$('psave').onclick=function(){var n=$('pname').value.trim();if(!n){$('pmsg').textContent='Type a name first, for example 3mm MDF coasters.';return}
+  var o={mode:mode,vat:$('vat').checked,pmode:$('pmode').value};PID.forEach(function(i){o[i]=$(i).value});pres[n]=o;lsSet('laserPre_v1',pres);renderPre();$('plist').value=n;$('pmsg').textContent='Preset saved.'};
+$('pload').onclick=function(){var p=pres[$('plist').value];if(!p)return;PID.forEach(function(i){if(p[i]!==undefined)$(i).value=p[i]});$('vat').checked=!!p.vat;if(p.pmode)$('pmode').value=p.pmode;setMode(p.mode||'m');$('pmsg').textContent='Preset loaded.'};
+$('pdel').onclick=function(){var k=$('plist').value;if(!k)return;delete pres[k];lsSet('laserPre_v1',pres);renderPre();$('pmsg').textContent='Preset deleted.'};
+function setCalm(on){document.body.classList.toggle('calm',on);$('calm').textContent='Calm mode: '+(on?'on':'off');try{localStorage.setItem('laserCalm',on?'1':'0')}catch(e){}}
+$('calm').onclick=function(){setCalm(!document.body.classList.contains('calm'))};
+try{if(localStorage.getItem('laserCalm')==='1')setCalm(true)}catch(e){}
+var WATTS=[20,30,40,50,60,80,100,130,150,220,300],sw=50,sop='c',lastS=null;
+var CUTM=[['ply','Plywood',.67,'Use air assist and tape the top face to reduce scorching.'],['mdf','MDF',.6,'Very smoky, so use extraction. Edges will be dark.'],['acr','Cast acrylic',.6,'Use low air assist. Never use PVC.'],['card','Cardboard',3,'Watch for flare-ups and keep air assist low.'],['leat','Leather',1.2,'Real leather only. Avoid chrome-tanned or PVC-coated leather.'],['felt','Felt / natural fabric',2,'Keep a fire watch the whole time.'],['rub','Laser rubber',.4,'Laser-safe rubber only, with strong extraction.'],['pap','Paper',5,'Keep power low and watch for fire.']];
+var ENGM=[['wood','Plywood / MDF / wood',13,.1,'Higher power gives a darker, deeper mark.'],['acr','Cast acrylic',10,.08,'Gives a frosted white mark. Engrave from the back for mirrored text.'],['leat','Leather',9,.1,'Test a corner first because leather darkens quickly.'],['glass','Glass',14,.1,'A coating spray or wet paper can improve results.'],['slate','Slate / stone / tile',16,.1,'Leaves a light etched mark on dark stone.'],['metal','Coated or anodised metal',15,.1,'Only coated or anodised metal marks with a CO2 laser. Bare metal will not.'],['card','Cardboard',5,.1,'Keep power low to avoid burning through.'],['rub','Laser rubber',11,.1,'For stamp making. Use strong extraction.']];
+function box(a,b){return '<div><small>'+a+'</small><b>'+b+'</b></div>'}
+function renderW(){$('wgrid').innerHTML=WATTS.map(function(w){return '<button type="button" class="wb'+(w===sw?' on':'')+'" data-w="'+w+'">'+w+'W</button>'}).join('')}
+function fillMats(){var L=sop==='c'?CUTM:ENGM;$('pmat').innerHTML='<option value="">Select material...</option>'+L.map(function(m){return '<option value="'+m[0]+'">'+m[1]+'</option>'}).join('')}
+function calcSet(){
+  var L=sop==='c'?CUTM:ENGM,row=null,m=$('pmat').value;
+  L.forEach(function(r){if(r[0]===m)row=r});
+  $('thl').hidden=sop!=='c';lastS=null;
+  if(!row){$('sres').innerHTML='';$('snote').textContent='Choose a material to see suggested settings.';return}
+  var P=sw,h,note;
+  if(sop==='c'){
+    var t=Math.max(N('pth'),0.1),s0=row[2]*0.8*P/t,pct=80,n=1,sp=s0;
+    if(s0>60){sp=60;pct=Math.max(10,80*60/s0)}else if(s0<3){n=Math.ceil(3/s0);sp=s0*n}
+    sp=Math.round(sp*10)/10;pct=Math.round(pct);lastS={op:'c',sp:sp,n:n};
+    h=box('Power',pct+'%')+box('Speed',sp+' mm/s')+box('Passes',n)+box('Speed per minute',Math.round(sp*60)+' mm/min');
+    note=row[3]+(n>4?' This is very thick for '+P+'W. Expect heavy charring, so consider a stronger laser.':'');
+  }else{
+    var w=row[2],sp2=300,pc=w/P*100;
+    if(pc<10){sp2=Math.min(800,300*10/pc);pc=w*(sp2/300)/P*100}
+    sp2=Math.round(sp2/5)*5;pc=Math.round(pc*10)/10;lastS={op:'e',sp:sp2,iv:row[3]};
+    h=box('Power',pc+'%')+box('Speed',sp2+' mm/s')+box('Line interval',row[3]+' mm')+box('Speed per minute',(sp2*60)+' mm/min');
+    note=row[4]+(pc<10?' Power is below 10%, which many CO2 tubes handle poorly. If marks look patchy, try a coarser line interval.':'');
+  }
+  $('sres').innerHTML=h;
+  $('snote').textContent=note+' These are starting points. Always test on a scrap piece first.';
+}
+$('wgrid').onclick=function(e){var b=e.target.closest('button');if(!b)return;sw=+b.getAttribute('data-w');renderW();calcSet()};
+function setOp(o){sop=o;$('opc').classList.toggle('on',o==='c');$('ope').classList.toggle('on',o==='e');fillMats();calcSet()}
+$('opc').onclick=function(){setOp('c')};$('ope').onclick=function(){setOp('e')};
+$('pmat').onchange=calcSet;$('pth').addEventListener('input',calcSet);
+$('ssend').onclick=function(){if(!lastS)return;
+  if(lastS.op==='c'){$('cspd').value=lastS.sp;$('cpass').value=lastS.n;setMode('c')}else{$('spd').value=lastS.sp;$('lint').value=lastS.iv;$('pass').value=1;setMode('e')}
+  $('snote').textContent='Sent to the time estimate. Now enter the size or cut length there.'};
+$('reset').onclick=function(){PID.forEach(function(i){var e=$(i);e.value=e.defaultValue});$('vat').checked=$('vat').defaultChecked;$('pmode').selectedIndex=0;setMode('m')};
+var dip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;$('inst').hidden=false});
+$('inst').onclick=function(){if(!dip)return;dip.prompt();dip=null;$('inst').hidden=true};
+renderW();fillMats();calcSet();
+load();render();renderPre();
+calc();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
