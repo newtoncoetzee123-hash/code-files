@@ -12,9 +12,9 @@
   "lang": "en-ZA",
   "icons": [
     {
-      "src": "./YOUR-FILE-NAME.png",
+      "src": "./.png",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "/png",
       "purpose": "any"
     }
   ]
